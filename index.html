@@ -659,7 +659,7 @@
     </div>
     <!-- Modal: Chi tiết sản phẩm & Mua hàng -->
     <div id="productDetailModal" class="fixed inset-0 bg-black/50 z-[75] flex items-center justify-center hidden opacity-0 transition-opacity duration-300 p-4">
-        <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl transform scale-95 transition-transform duration-300 relative flex flex-col max-h-[90vh]" id="productDetailContent">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-4xl transform scale-95 transition-transform duration-300 relative flex flex-col max-h-[90vh]" id="productDetailContent">
             <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50 rounded-t-xl">
                 <div>
                     <h3 class="font-bold text-lg text-gray-800" id="detailProductName">Chi tiết sản phẩm</h3>
@@ -670,38 +670,63 @@
                 </button>
             </div>
             
-            <!-- Khu vực nút Mua: Chọn số lượng & Giá lúc mua -->
-            <div class="p-4 bg-blue-50/60 border-b border-blue-100 flex flex-col sm:flex-row items-end gap-3">
-                <div class="w-full sm:w-32">
-                    <label class="block text-xs font-semibold text-gray-600 mb-1">Số lượng</label>
-                    <input type="number" id="buyQuantityInput" min="1" value="1" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+            <!-- Khu vực thêm / Mua từng món, từng đợt -->
+            <div class="p-4 bg-blue-50/60 border-b border-blue-100 space-y-3">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Serial / Mã đợt</label>
+                        <input type="text" id="buySerialInput" placeholder="S/N hoặc Đợt 1..." class="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Model / Phiên bản</label>
+                        <input type="text" id="buyModelInput" placeholder="VD: Pro, Gen 2..." class="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Màu sắc</label>
+                        <input type="text" id="buyColorInput" placeholder="Đen, Trắng..." class="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Nơi mua</label>
+                        <input type="text" id="buyPlaceInput" list="placesList" placeholder="Chọn/nhập nơi mua..." class="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                    </div>
                 </div>
-                <div class="w-full sm:flex-1">
-                    <label class="block text-xs font-semibold text-gray-600 mb-1">Giá lúc mua (VNĐ)</label>
-                    <input type="number" id="buyPriceInput" min="0" placeholder="Nhập giá lúc mua..." class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Ngày mua</label>
+                        <input type="date" id="buyDateInput" class="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Số lượng *</label>
+                        <input type="number" id="buyQuantityInput" min="1" value="1" class="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Giá lúc mua (VNĐ) *</label>
+                        <input type="number" id="buyPriceInput" min="0" placeholder="Nhập giá..." class="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                    </div>
+                    <button type="button" onclick="app.handleBuyProductDetail()" class="w-full px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium text-sm transition-colors shadow-sm flex items-center justify-center gap-2 whitespace-nowrap">
+                        <i class="fa-solid fa-cart-plus"></i> Mua / Thêm đợt
+                    </button>
                 </div>
-                <button type="button" onclick="app.handleBuyProductDetail()" class="w-full sm:w-auto px-5 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium text-sm transition-colors shadow-sm flex items-center justify-center gap-2 whitespace-nowrap">
-                    <i class="fa-solid fa-cart-plus"></i> Mua
-                </button>
             </div>
 
-            <!-- Bảng danh sách chi tiết các lần mua / sản phẩm chi tiết -->
-            <div class="overflow-y-auto flex-1 p-0 max-h-[400px]">
+            <!-- Bảng danh sách chi tiết toàn bộ từng món / từng đợt -->
+            <div class="overflow-auto flex-1 p-0 max-h-[420px]">
                 <table class="w-full text-left border-collapse">
                     <thead class="bg-gray-50 sticky top-0 z-10 border-b border-gray-200">
                         <tr class="text-gray-500 text-xs uppercase">
-                            <th class="px-5 py-3 font-semibold">#</th>
-                            <th class="px-5 py-3 font-semibold">Ngày mua</th>
-                            <th class="px-5 py-3 font-semibold text-right">Số lượng</th>
-                            <th class="px-5 py-3 font-semibold text-right">Giá lúc mua</th>
-                            <th class="px-5 py-3 font-semibold text-right">Thành tiền</th>
-                            <th class="px-5 py-3 font-semibold text-right w-16">Xóa</th>
+                            <th class="px-4 py-3 font-semibold w-10">#</th>
+                            <th class="px-4 py-3 font-semibold">Ngày & Nơi mua</th>
+                            <th class="px-4 py-3 font-semibold">Chi tiết món (S/N, Model, Màu)</th>
+                            <th class="px-4 py-3 font-semibold text-right w-20">SL</th>
+                            <th class="px-4 py-3 font-semibold text-right w-28">Giá lúc mua</th>
+                            <th class="px-4 py-3 font-semibold text-right w-32">Thành tiền</th>
+                            <th class="px-4 py-3 font-semibold text-right w-14">Xóa</th>
                         </tr>
                     </thead>
                     <tbody id="productDetailTableBody" class="divide-y divide-gray-100 text-sm text-gray-700"></tbody>
                 </table>
                 <div id="productDetailEmpty" class="hidden p-8 text-center text-gray-400 text-sm">
-                    Chưa có bản ghi mua chi tiết nào cho sản phẩm này.
+                    Chưa có món / đợt mua chi tiết nào trong mục này.
                 </div>
             </div>
 
@@ -1204,11 +1229,9 @@
                         let metaTags = [];
                         if (catName) metaTags.push(`<span class="px-2 py-1 bg-gray-100 rounded-md border border-gray-200 whitespace-nowrap text-sm text-gray-600">${catName}</span>`);
                         if (brandUI) metaTags.push(brandUI);
-
                         let metaInfo = [];
-                        if(p.model) metaInfo.push(`<span class="inline-flex items-center gap-1 bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded border border-blue-100"><i class="fa-solid fa-microchip"></i> ${p.model}</span>`);
-                        if(p.color) metaInfo.push(`<span class="inline-flex items-center gap-1 bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded border border-slate-200"><i class="fa-solid fa-palette"></i> ${p.color}</span>`);
-                        if(placeObj && placeObj.name) metaInfo.push(`<span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-600 px-1.5 py-0.5 rounded border border-emerald-100"><i class="fa-solid fa-location-dot"></i> ${placeObj.name}</span>`);
+                        const detailCount = (p.details && p.details.length) ? p.details.length : 0;
+                        metaInfo.push(`<span class="inline-flex items-center gap-1 bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded border border-blue-100 font-medium"><i class="fa-solid fa-layer-group"></i> ${detailCount} đợt / món chi tiết</span>`);
                         if(p.accessories && p.accessories.length > 0) {
                             metaInfo.push(`<span class="inline-flex items-center gap-1 bg-amber-50 text-amber-600 px-1.5 py-0.5 rounded border border-amber-100" title="${p.accessories.join(', ')}"><i class="fa-solid fa-puzzle-piece"></i> ${p.accessories.length} phụ kiện</span>`);
                         }
@@ -1216,9 +1239,8 @@
                             metaInfo.push(`<span class="inline-flex items-center gap-1 bg-indigo-50 text-indigo-600 px-1.5 py-0.5 rounded border border-indigo-100 font-semibold"><i class="fa-solid fa-box-archive"></i> Vật dụng lưu trữ</span>`);
                         }
                         
-                        const metaUI = metaInfo.length > 0 ? `<div class="text-[11px] mt-2 flex flex-wrap gap-2">${metaInfo.join('')}</div>` : '';
-                        const serialUI = p.serial ? `<div class="text-[11px] text-orange-600 mt-1 font-mono flex items-center gap-1">S/N: ${p.serial}</div>` : '';
-                        const skuUI = p.sku ? `<div class="text-[11px] text-gray-500 mt-1 font-mono flex items-center gap-1">SKU: ${p.sku}</div>` : '';
+                        const metaUI = `<div class="text-[11px] mt-1.5 flex flex-wrap gap-2">${metaInfo.join('')}</div>`;
+                        const skuUI = p.sku ? `<div class="text-[11px] text-gray-500 mt-0.5 font-mono flex items-center gap-1">SKU: ${p.sku}</div>` : '';
                         
                         const isTracked = p.trackQuantity !== false;
                         const qtyUI = !isTracked ? `<span class="px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-500 whitespace-nowrap">1 (Mặc định)</span>` : `<span class="px-3 py-1 rounded-full text-xs font-bold ${qty < 10 ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}">${qty}</span>`;
@@ -1228,9 +1250,8 @@
                                 <td class="px-6 py-4 font-semibold text-gray-800 align-top w-24">${p.code || ''}</td>
                                 <td class="px-6 py-4 text-sm text-gray-600 align-top w-48 whitespace-nowrap">${metaTags.join('')}</td>
                                 <td class="px-6 py-4 font-medium text-gray-700 align-top">
-                                    <div onclick="app.openProductDetail('${p.id}')" class="text-base font-bold text-blue-700 hover:underline cursor-pointer inline-block" title="Bấm để xem chi tiết & mua thêm">${p.name}</div>
+                                    <div onclick="app.openProductDetail('${p.id}')" class="text-base font-bold text-blue-700 hover:underline cursor-pointer inline-block" title="Bấm để xem toàn bộ chi tiết từng món / từng đợt">${p.name}</div>
                                     ${skuUI}
-                                    ${serialUI}
                                     ${metaUI}
                                 </td>
                                 <td class="px-6 py-4 text-right align-top w-32">${qtyUI}</td>
@@ -1948,7 +1969,6 @@
                     UI.showToast("Lỗi khi cập nhật vị trí!", "error");
                 }
             }
-
             // --- MODULE: CHI TIẾT SẢN PHẨM & MUA HÀNG ---
             openProductDetail(id) {
                 const p = this.products.find(x => x.id === id);
@@ -1956,7 +1976,13 @@
                 this.currentDetailProductId = id;
 
                 document.getElementById('detailProductName').innerText = p.name || '';
-                document.getElementById('detailProductCode').innerText = `Mã SP: ${p.code || ''} | Tồn hiện tại: ${p.quantity || 1}`;
+                document.getElementById('detailProductCode').innerText = `Mã SP: ${p.code || ''} | SKU: ${p.sku || ''} | Tổng tồn: ${p.quantity || 1}`;
+                
+                document.getElementById('buySerialInput').value = '';
+                document.getElementById('buyModelInput').value = p.model || '';
+                document.getElementById('buyColorInput').value = p.color || '';
+                document.getElementById('buyPlaceInput').value = p.purchasePlace || '';
+                document.getElementById('buyDateInput').value = new Date().toISOString().split('T')[0];
                 document.getElementById('buyQuantityInput').value = 1;
                 document.getElementById('buyPriceInput').value = p.price || 0;
 
@@ -1988,15 +2014,25 @@
                     empty.classList.add('hidden');
                     details.forEach((item, idx) => {
                         const total = (parseInt(item.quantity) || 0) * (parseFloat(item.price) || 0);
+                        let specs = [];
+                        if (item.serial) specs.push(`<span class="font-mono text-orange-600 bg-orange-50 px-1.5 py-0.5 rounded border border-orange-100">S/N: ${item.serial}</span>`);
+                        if (item.model) specs.push(`<span class="text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-100">${item.model}</span>`);
+                        if (item.color) specs.push(`<span class="text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">${item.color}</span>`);
+                        const specsHtml = specs.length > 0 ? `<div class="flex flex-wrap gap-1 text-[11px]">${specs.join('')}</div>` : '<span class="text-xs text-gray-400 italic">Mặc định</span>';
+
                         tbody.innerHTML += `
                             <tr class="hover:bg-gray-50">
-                                <td class="px-5 py-3 text-gray-500">${idx + 1}</td>
-                                <td class="px-5 py-3 text-gray-600 text-xs">${item.date || ''}</td>
-                                <td class="px-5 py-3 text-right font-bold text-gray-800">${item.quantity}</td>
-                                <td class="px-5 py-3 text-right text-blue-600 font-medium">${UI.formatCurrency(item.price)}</td>
-                                <td class="px-5 py-3 text-right font-bold text-green-700">${UI.formatCurrency(total)}</td>
-                                <td class="px-5 py-3 text-right">
-                                    <button onclick="app.deleteProductDetail('${p.id}', ${idx})" class="text-red-500 hover:text-red-700"><i class="fa-solid fa-trash text-xs"></i></button>
+                                <td class="px-4 py-3 text-gray-500 align-top">${idx + 1}</td>
+                                <td class="px-4 py-3 align-top">
+                                    <div class="text-xs font-semibold text-gray-700">${item.date || ''}</div>
+                                    ${item.purchasePlace ? `<div class="text-[11px] text-emerald-600 mt-0.5"><i class="fa-solid fa-location-dot"></i> ${item.purchasePlace}</div>` : ''}
+                                </td>
+                                <td class="px-4 py-3 align-top">${specsHtml}</td>
+                                <td class="px-4 py-3 text-right font-bold text-gray-800 align-top">${item.quantity}</td>
+                                <td class="px-4 py-3 text-right text-blue-600 font-medium align-top">${UI.formatCurrency(item.price)}</td>
+                                <td class="px-4 py-3 text-right font-bold text-green-700 align-top">${UI.formatCurrency(total)}</td>
+                                <td class="px-4 py-3 text-right align-top">
+                                    <button onclick="app.deleteProductDetail('${p.id}', ${idx})" class="text-red-500 hover:text-red-700" title="Xóa đợt này"><i class="fa-solid fa-trash text-xs"></i></button>
                                 </td>
                             </tr>`;
                     });
@@ -2016,11 +2052,38 @@
                     return;
                 }
 
-                const details = p.details ? [...p.details] : [];
-                const now = new Date();
-                const dateStr = `${now.getDate().toString().padStart(2,'0')}/${(now.getMonth()+1).toString().padStart(2,'0')}/${now.getFullYear()} ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+                const serial = document.getElementById('buySerialInput').value.trim();
+                const model = document.getElementById('buyModelInput').value.trim();
+                const color = document.getElementById('buyColorInput').value.trim();
+                const purchasePlace = document.getElementById('buyPlaceInput').value.trim();
+                const rawDate = document.getElementById('buyDateInput').value;
 
-                details.unshift({ quantity: qty, price: price, date: dateStr });
+                let dateStr = rawDate;
+                if (rawDate && rawDate.includes('-')) {
+                    const [y, m, d] = rawDate.split('-');
+                    dateStr = `${d}/${m}/${y}`;
+                } else {
+                    const now = new Date();
+                    dateStr = `${now.getDate().toString().padStart(2,'0')}/${(now.getMonth()+1).toString().padStart(2,'0')}/${now.getFullYear()}`;
+                }
+
+                if (purchasePlace) {
+                    const safePlaceKey = this.cleanKey(purchasePlace);
+                    if (!this.locations.some(l => l.id === safePlaceKey)) {
+                        await set(ref(this.db, 'locations/' + safePlaceKey), { name: purchasePlace, id: safePlaceKey });
+                    }
+                }
+
+                const details = p.details ? [...p.details] : [];
+                details.unshift({
+                    serial,
+                    model,
+                    color,
+                    purchasePlace,
+                    date: dateStr,
+                    quantity: qty,
+                    price: price
+                });
 
                 const newTotalQty = (p.trackQuantity !== false) ? ((parseInt(p.quantity) || 0) + qty) : (p.quantity || 1);
 
@@ -2031,10 +2094,11 @@
                         price: price,
                         updatedAt: new Date().toISOString()
                     });
-                    UI.showToast(`Đã mua thêm ${qty} sản phẩm!`);
+                    UI.showToast(`Đã thêm đợt mua (${qty} món)!`);
                     p.details = details;
                     p.quantity = newTotalQty;
-                    document.getElementById('detailProductCode').innerText = `Mã SP: ${p.code || ''} | Tồn hiện tại: ${newTotalQty}`;
+                    document.getElementById('buySerialInput').value = '';
+                    document.getElementById('detailProductCode').innerText = `Mã SP: ${p.code || ''} | SKU: ${p.sku || ''} | Tổng tồn: ${newTotalQty}`;
                     this.renderProductDetails(p);
                 } catch (e) {
                     UI.showToast("Lỗi khi lưu thông tin mua!", "error");
@@ -2046,13 +2110,21 @@
                 if (!p || !p.details) return;
 
                 const details = [...p.details];
-                details.splice(index, 1);
+                const removed = details.splice(index, 1)[0];
+                const removedQty = parseInt(removed?.quantity) || 0;
+                const newTotalQty = (p.trackQuantity !== false) ? Math.max(0, (parseInt(p.quantity) || 0) - removedQty) : (p.quantity || 1);
 
                 try {
-                    await update(ref(this.db, 'products/' + productId), { details: details });
+                    await update(ref(this.db, 'products/' + productId), {
+                        details: details,
+                        quantity: newTotalQty,
+                        updatedAt: new Date().toISOString()
+                    });
                     p.details = details;
+                    p.quantity = newTotalQty;
+                    document.getElementById('detailProductCode').innerText = `Mã SP: ${p.code || ''} | SKU: ${p.sku || ''} | Tổng tồn: ${newTotalQty}`;
                     this.renderProductDetails(p);
-                    UI.showToast("Đã xóa bản ghi chi tiết!");
+                    UI.showToast("Đã xóa đợt chi tiết!");
                 } catch (e) {
                     UI.showToast("Lỗi khi xóa bản ghi!", "error");
                 }
