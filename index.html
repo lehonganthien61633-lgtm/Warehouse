@@ -396,21 +396,10 @@
                 <form id="productForm" class="space-y-4" onsubmit="return false;">
                     <input type="hidden" id="productId">
                     <input type="hidden" id="productOldCode">
-                    
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Mã SKU</label>
-                            <input type="text" id="productSku" readonly class="w-full px-4 py-2 border border-gray-200 bg-gray-100 rounded-lg focus:outline-none text-gray-500 font-mono font-bold text-sm cursor-not-allowed" placeholder="Sinh tự động...">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Serial Number (S/N)</label>
-                            <input type="text" id="productSerial" class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-mono tracking-wide" placeholder="S/N...">
-                        </div>
-                    </div>
 
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Tên Sản Phẩm *</label>
-                        <input type="text" id="productName" required class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Nhập tên sản phẩm...">
+                        <input type="text" id="productName" required class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Nhập tên sản phẩm tổng thể...">
                     </div>
 
                     <div class="grid grid-cols-2 gap-4">
@@ -423,64 +412,6 @@
                             <label class="block text-sm font-medium text-gray-700 mb-1">Mã Sản Phẩm</label>
                             <input type="text" id="productCode" readonly class="w-full px-4 py-2 border border-gray-200 bg-gray-100 rounded-lg focus:outline-none text-gray-500 font-mono font-bold text-sm cursor-not-allowed" placeholder="Tự động sinh">
                         </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="relative">
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Hãng Sản Xuất <span class="text-xs text-blue-500 font-normal ml-1">(Gõ để tự thêm mới)</span></label>
-                            <input type="text" id="productBrandInput" list="brandDatalist" class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-sm" placeholder="Chọn hoặc nhập tên...">
-                            <datalist id="brandDatalist"></datalist>
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Model</label>
-                            <input type="text" id="productModel" class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="VD: XYZ">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Đơn Giá (VNĐ) *</label>
-                            <input type="number" id="productPrice" min="0" required class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="0">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Màu sắc</label>
-                            <input type="text" id="productColor" class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="Đen, Trắng...">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="col-span-2 md:col-span-1">
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Nơi mua</label>
-                            <input type="text" id="productPurchasePlace" list="placesList" class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="Nhập hoặc chọn nơi mua...">
-                            <datalist id="placesList"></datalist>
-                        </div>
-                        <div class="col-span-2 md:col-span-1">
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Ngày mua</label>
-                            <input type="date" id="productPurchaseDate" class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
-                        </div>
-                        
-                        <!-- Tính năng Phụ Kiện / Thành Phần -->
-                        <div class="col-span-2 border-t border-gray-100 pt-3 mt-1">
-                            <label class="block text-sm font-bold text-blue-700 mb-2"><i class="fa-solid fa-puzzle-piece"></i> Thành phần / Phụ kiện đi kèm</label>
-                            <div class="flex gap-2 mb-2">
-                                <input type="text" id="productAccessoryInput" list="accessoryDatalist" class="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Gõ tên để tự thêm mới (VD: Cáp sạc, Túi đựng)...">
-                                <datalist id="accessoryDatalist"></datalist>
-                                <button type="button" onclick="app.addAccessory()" class="px-4 py-2 bg-slate-700 hover:bg-slate-800 text-white rounded-lg text-sm font-medium transition-colors">Thêm</button>
-                            </div>
-                            <ul id="accessoryListUI" class="space-y-1 mt-2 bg-gray-50 p-2 rounded-lg border border-gray-200 min-h-[40px] max-h-32 overflow-y-auto no-scrollbar">
-                                <li class="text-xs text-gray-400 text-center italic mt-1">Chưa thêm phụ kiện nào</li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="border border-gray-200 p-4 rounded-lg bg-gray-50 mt-4">
-                        <div class="flex items-center justify-between mb-2">
-                            <label class="text-sm font-medium text-gray-700">Quản lý tồn kho (Số lượng)</label>
-                            <label class="relative inline-flex items-center cursor-pointer">
-                                <input type="checkbox" id="toggleQuantity" class="sr-only peer" checked>
-                                <div class="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                            </label>
-                        </div>
-                        <input type="number" id="productQuantity" min="1" class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-200 disabled:text-gray-400 text-center font-bold text-lg" placeholder="1">
                     </div>
 
                     <!-- Ô tick Vật dụng lưu trữ -->
@@ -688,6 +619,7 @@
                     <div>
                         <label class="block text-xs font-semibold text-gray-600 mb-1">Nơi mua</label>
                         <input type="text" id="buyPlaceInput" list="placesList" placeholder="Chọn/nhập nơi mua..." class="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                        <datalist id="placesList"></datalist>
                     </div>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
@@ -910,7 +842,6 @@
                 if (filterCat) {
                     filterCat.addEventListener('change', () => { this.renderProducts(); });
                 }
-                
                 document.getElementById('productCategoryInput').addEventListener('blur', (e) => {
                     const val = e.target.value.trim();
                     const idInput = document.getElementById('productId').value;
@@ -920,55 +851,39 @@
                         let prefix = catObj ? catObj.prefix : this.generateCategoryPrefix();
                         codeInput.value = this.generateProductCode(prefix);
                     }
-                });
-                
-                document.getElementById('productSerial').addEventListener('blur', (e) => {
-                    const val = e.target.value.trim();
-                    if(!val) return;
-                    if(document.getElementById('productId').value) return; 
-                    const oldProduct = this.products.find(p => p.serial === val);
-                    if(oldProduct) {
-                        if(oldProduct.name && !document.getElementById('productName').value) document.getElementById('productName').value = oldProduct.name;
-                        if(oldProduct.category && !document.getElementById('productCategoryInput').value) {
-                            const cat = this.categories.find(c => c.id === oldProduct.category);
-                            document.getElementById('productCategoryInput').value = cat ? cat.name : oldProduct.category;
+                });const serialEl = document.getElementById('productSerial');
+                if (serialEl) {
+                    serialEl.addEventListener('blur', (e) => {
+                        const val = e.target.value.trim();
+                        if(!val || document.getElementById('productId').value) return;
+                    });
+                }
+                const toggleQtyEl = document.getElementById('toggleQuantity');
+                if (toggleQtyEl) {
+                    toggleQtyEl.addEventListener('change', (e) => {
+                        const qtyInput = document.getElementById('productQuantity');
+                        if (qtyInput) {
+                            qtyInput.disabled = !e.target.checked;
+                            if(!e.target.checked) qtyInput.value = 1;
                         }
-                        if(oldProduct.brand && !document.getElementById('productBrandInput').value) {
-                            const brand = this.brands.find(b => b.id === oldProduct.brand);
-                            document.getElementById('productBrandInput').value = brand ? brand.name : oldProduct.brand;
-                        }
-                        if(oldProduct.model) document.getElementById('productModel').value = oldProduct.model;
-                        if(oldProduct.color) document.getElementById('productColor').value = oldProduct.color;
-                        if(oldProduct.price) document.getElementById('productPrice').value = oldProduct.price;
-                        if(oldProduct.purchasePlace) document.getElementById('productPurchasePlace').value = oldProduct.purchasePlace;
-                        
-                        this.currentAccessories = oldProduct.accessories ? [...oldProduct.accessories] : [];
-                        this.renderAccessoryList();
-                        UI.showToast("Đã điền thông tin từ lần nhập trước.");
-                    }
-                });
-
-                document.getElementById('toggleQuantity').addEventListener('change', (e) => {
-                    const qtyInput = document.getElementById('productQuantity');
-                    qtyInput.disabled = !e.target.checked;
-                    if(!e.target.checked) qtyInput.value = 1;
-                });
-
+                    });
+                }
                 document.getElementById('quickAdjustInput').addEventListener('keypress', (e) => {
                     if (e.key === 'Enter') {
                         e.preventDefault();
                         this.triggerQuickAdjust();
                     }
                 });
-                
-                document.getElementById('productAccessoryInput').addEventListener('keypress', (e) => {
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        this.addAccessory();
-                    }
-                });
+                const accInputEl = document.getElementById('productAccessoryInput');
+                if (accInputEl) {
+                    accInputEl.addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            this.addAccessory();
+                        }
+                    });
+                }
             }
-
             generateProductCode(prefix) {
                 const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
                 let randomStr = '';
@@ -1267,23 +1182,12 @@
                     });
                 }
             }
-
             openModal(id = null) {
                 document.getElementById('productForm').reset();
                 document.getElementById('productId').value = '';
                 document.getElementById('productOldCode').value = '';
                 document.getElementById('productCode').value = '';
-                document.getElementById('productSku').value = '';
                 document.getElementById('productCategoryInput').value = '';
-                document.getElementById('productBrandInput').value = '';
-                
-                const tQCheckbox = document.getElementById('toggleQuantity');
-                const qInput = document.getElementById('productQuantity');
-                tQCheckbox.checked = true;
-                qInput.disabled = false;
-                qInput.value = '';
-                document.getElementById('productPurchasePlace').value = '';
-                this.currentAccessories = [];
                 document.getElementById('productIsStorageItem').checked = false;
 
                 if (id) {
@@ -1292,48 +1196,25 @@
                     if(p) {
                         document.getElementById('productId').value = p.id;
                         document.getElementById('productOldCode').value = p.code;
-                        
                         const cat = this.categories.find(c => c.id === p.category);
                         document.getElementById('productCategoryInput').value = cat ? cat.name : (p.category || '');
-                        
-                        const brand = this.brands.find(b => b.id === p.brand);
-                        document.getElementById('productBrandInput').value = brand ? brand.name : (p.brand || '');
-                        
                         document.getElementById('productCode').value = p.code || '';
-                        document.getElementById('productSku').value = p.sku || '';
                         document.getElementById('productName').value = p.name || '';
-                        document.getElementById('productModel').value = p.model || '';
-                        document.getElementById('productSerial').value = p.serial || '';
-                        document.getElementById('productColor').value = p.color || '';
-                        document.getElementById('productPrice').value = p.price || 0;
-                        document.getElementById('productPurchaseDate').value = p.purchaseDate || '';
-                        document.getElementById('productPurchasePlace').value = p.purchasePlace || '';
-                        
-                        if (p.accessories) this.currentAccessories = [...p.accessories];
                         document.getElementById('productIsStorageItem').checked = !!p.isStorageItem;
-                        
-                        const isTracked = p.trackQuantity !== false;
-                        tQCheckbox.checked = isTracked;
-                        qInput.disabled = !isTracked;
-                        qInput.value = isTracked ? (p.quantity || 1) : 1;
                     }
                 } else {
                     document.getElementById('modalTitle').innerText = 'Thêm Sản Phẩm Mới';
                 }
-                
-                this.renderAccessoryList();
 
                 const m = document.getElementById('productModal'); const c = document.getElementById('productModalContent');
                 m.classList.remove('hidden'); void m.offsetWidth;
                 m.classList.remove('opacity-0'); c.classList.remove('scale-95'); c.classList.add('scale-100');
             }
-
             closeModal() {
                 const m = document.getElementById('productModal'); const c = document.getElementById('productModalContent');
                 m.classList.add('opacity-0'); c.classList.remove('scale-100'); c.classList.add('scale-95');
                 setTimeout(() => m.classList.add('hidden'), 300);
             }
-
             async handleSaveProduct() {
                 const form = document.getElementById('productForm');
                 if(!form.checkValidity()) { form.reportValidity(); return; }
@@ -1360,60 +1241,34 @@
                     await set(ref(this.db, 'categories/' + categoryId), { name: catName, prefix: prefix, id: categoryId });
                 }
 
-                const brandName = document.getElementById('productBrandInput').value.trim();
-                let brandId = '';
-                if (brandName) {
-                    let existingBrand = this.brands.find(b => b.name.toLowerCase() === brandName.toLowerCase());
-                    if (existingBrand) {
-                        brandId = existingBrand.id;
-                    } else {
-                        brandId = this.cleanKey(brandName);
-                        await set(ref(this.db, 'brands/' + brandId), { name: brandName, id: brandId });
-                    }
-                }
-                
                 let code = document.getElementById('productCode').value.toUpperCase().trim();
-                let sku = document.getElementById('productSku').value.trim();
-                
                 if (!originalId && !code) {
                     const catObj = this.categories.find(c => c.id === categoryId);
                     code = this.generateProductCode(catObj ? catObj.prefix : 'KH');
                 }
 
-                if (!sku) {
-                    sku = this.generateNumericCode(8);
-                }
-                
-                // Lưu mảng phụ kiện vào thiết lập nếu có món mới
-                if (this.currentAccessories.length > 0) {
-                    for (const acc of this.currentAccessories) {
-                        const safeKey = this.cleanKey(acc);
-                        if (!this.accessories.some(a => a.id === safeKey)) {
-                            await set(ref(this.db, 'accessories/' + safeKey), { name: acc, id: safeKey });
-                        }
-                    }
-                }
                 const productKey = code;
                 const existingProd = originalId ? this.products.find(x => x.id === originalId) : null;
+
                 const productData = {
                     id: productKey,
                     category: categoryId,
-                    brand: brandId,
-                    code,
-                    sku: sku,
+                    brand: existingProd?.brand || '',
+                    code: code,
+                    sku: existingProd?.sku || this.generateNumericCode(8),
                     name: document.getElementById('productName').value.trim(),
-                    model: document.getElementById('productModel').value.trim(),
-                    serial: document.getElementById('productSerial').value.trim(),
-                    color: document.getElementById('productColor').value.trim(),
-                    price: parseFloat(document.getElementById('productPrice').value),
-                    purchaseDate: document.getElementById('productPurchaseDate').value,
-                    purchasePlace: document.getElementById('productPurchasePlace').value.trim(),
-                    accessories: this.currentAccessories,
+                    model: existingProd?.model || '',
+                    serial: existingProd?.serial || '',
+                    color: existingProd?.color || '',
+                    price: existingProd?.price || 0,
+                    purchaseDate: existingProd?.purchaseDate || '',
+                    purchasePlace: existingProd?.purchasePlace || '',
+                    accessories: existingProd?.accessories || [],
                     isStorageItem: document.getElementById('productIsStorageItem').checked,
                     storageLocationId: existingProd?.storageLocationId || '',
                     details: existingProd?.details || [],
-                    trackQuantity: document.getElementById('toggleQuantity').checked,
-                    quantity: document.getElementById('toggleQuantity').checked ? (parseInt(document.getElementById('productQuantity').value, 10) || 1) : 1,
+                    trackQuantity: existingProd ? existingProd.trackQuantity !== false : true,
+                    quantity: existingProd ? (existingProd.quantity || 0) : 0,
                     updatedAt: new Date().toISOString()
                 };
 
@@ -1434,7 +1289,7 @@
                         await set(ref(this.db, 'products/' + productKey), productData);
                     }
                     
-                    UI.showToast(originalId ? "Cập nhật thành công!" : "Thêm mới thành công!");
+                    UI.showToast(originalId ? "Cập nhật thành công!" : "Đã tạo loại sản phẩm! Bấm vào tên để thêm chi tiết.");
                     this.closeModal();
                 } catch (error) {
                     UI.showToast("Có lỗi xảy ra khi lưu!", "error");
@@ -1442,7 +1297,6 @@
                     btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-save"></i> Lưu';
                 }
             }
-
             openConfigModal(type, id = null) {
                 document.getElementById('configForm').reset();
                 document.getElementById('configType').value = type;
