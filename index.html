@@ -1474,7 +1474,6 @@
                         document.getElementById('configName').value = acc.name || '';
                         document.getElementById('configOldName').value = acc.name || '';
                     } else { document.getElementById('configOldName').value = ''; }
-                }
                 } else if (type === 'storageLocation') {
                     document.getElementById('configModalTitle').innerText = `${title} Vị Trí Lưu Trữ`;
                     document.getElementById('configPrefixContainer').classList.add('hidden');
@@ -1490,6 +1489,7 @@
             }
 
             closeConfigModal() {
+                 const m = document.getElementById('configModal');
                  const c = document.getElementById('configModalContent');
                 m.classList.add('opacity-0'); c.classList.remove('scale-100'); c.classList.add('scale-95');
                 setTimeout(() => m.classList.add('hidden'), 300);
@@ -1876,7 +1876,6 @@
                     UI.showToast("Không thể thực hiện lệnh in.", "error");
                 }
             }
-        }
         // --- MODULE: KHO LƯU TRỮ ---
             switchStorageTab(tabName) {
                 document.querySelectorAll('.storage-tab-btn').forEach(btn => {
@@ -2058,6 +2057,7 @@
                     UI.showToast("Lỗi khi xóa bản ghi!", "error");
                 }
             }
+        }
         document.addEventListener('DOMContentLoaded', () => {
             window.app = new WMSApp();
         });
