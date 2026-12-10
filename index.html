@@ -46,6 +46,10 @@
                     <i class="fa-solid fa-box w-5 text-center"></i>
                     <span class="font-medium">Quản lý sản phẩm</span>
                 </button>
+                <button onclick="app.switchView('storage')" id="nav-storage" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-white transition-colors">
+                    <i class="fa-solid fa-warehouse w-5 text-center"></i>
+                    <span class="font-medium">Kho lưu trữ</span>
+                </button>
                 <button onclick="app.switchView('categories')" id="nav-categories" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-white transition-colors">
                     <i class="fa-solid fa-gear w-5 text-center"></i>
                     <span class="font-medium">Thiết lập</span>
@@ -193,6 +197,59 @@
                                 <i class="fa-solid fa-box-open text-5xl text-gray-300 mb-4"></i>
                                 <p class="text-lg font-medium">Không tìm thấy sản phẩm nào</p>
                                 <p class="text-sm mt-1 text-gray-400">Hãy thêm sản phẩm mới vào kho của bạn.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- VIEW: STORAGE (Kho lưu trữ: Vị trí lưu trữ & Vật dụng lưu trữ) -->
+                <div id="view-storage" class="hidden space-y-6 h-full overflow-y-auto no-scrollbar pb-10">
+                    <div class="grid grid-cols-2 gap-3 shrink-0">
+                        <button onclick="app.switchStorageTab('storageLocation')" id="stab-storageLocation" class="storage-tab-btn bg-blue-50 border border-blue-200 text-blue-700 p-4 rounded-xl shadow-sm text-center transition-all hover:shadow-md font-bold">
+                            <i class="fa-solid fa-map-location-dot text-2xl mb-2 block"></i> Vị trí lưu trữ
+                        </button>
+                        <button onclick="app.switchStorageTab('storageItem')" id="stab-storageItem" class="storage-tab-btn bg-white border border-gray-200 text-gray-500 hover:bg-gray-50 p-4 rounded-xl shadow-sm text-center transition-all hover:shadow-md font-medium">
+                            <i class="fa-solid fa-box-archive text-2xl mb-2 block"></i> Vật dụng lưu trữ
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
+                        <!-- Panel: Vị trí lưu trữ -->
+                        <div id="spanel-storageLocation" class="storage-panel block">
+                            <div class="px-6 py-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
+                                <h3 class="font-bold text-gray-800"><i class="fa-solid fa-map-location-dot text-blue-500 mr-2"></i> Danh sách Vị trí lưu trữ</h3>
+                                <button onclick="app.openConfigModal('storageLocation')" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-lg font-medium shadow-sm"><i class="fa-solid fa-plus"></i> Thêm vị trí</button>
+                            </div>
+                            <div class="overflow-y-auto max-h-[500px]">
+                                <table class="w-full text-left border-collapse">
+                                    <thead class="bg-white sticky top-0 shadow-sm z-10">
+                                        <tr class="text-gray-500 text-sm border-b border-gray-100">
+                                            <th class="px-6 py-3 font-medium">Tên vị trí lưu trữ</th>
+                                            <th class="px-6 py-3 font-medium text-right w-24">Thao tác</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="storageLocationsTableBody" class="divide-y divide-gray-100"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Panel: Vật dụng lưu trữ -->
+                        <div id="spanel-storageItem" class="storage-panel hidden">
+                            <div class="px-6 py-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
+                                <h3 class="font-bold text-gray-800"><i class="fa-solid fa-box-archive text-blue-500 mr-2"></i> Danh sách Vật dụng lưu trữ</h3>
+                                <span class="text-xs text-gray-500">Tự động lấy từ các sản phẩm có tick "Vật dụng lưu trữ"</span>
+                            </div>
+                            <div class="overflow-y-auto max-h-[500px]">
+                                <table class="w-full text-left border-collapse">
+                                    <thead class="bg-white sticky top-0 shadow-sm z-10">
+                                        <tr class="text-gray-500 text-sm border-b border-gray-100">
+                                            <th class="px-6 py-3 font-medium w-28">Mã SP</th>
+                                            <th class="px-6 py-3 font-medium">Tên vật dụng lưu trữ</th>
+                                            <th class="px-6 py-3 font-medium w-56">Vị trí đặt</th>
+                                            <th class="px-6 py-3 font-medium text-right w-24">SL</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="storageItemsTableBody" class="divide-y divide-gray-100"></tbody>
+                                </table>
                             </div>
                         </div>
                     </div>
@@ -415,7 +472,6 @@
                             </ul>
                         </div>
                     </div>
-
                     <div class="border border-gray-200 p-4 rounded-lg bg-gray-50 mt-4">
                         <div class="flex items-center justify-between mb-2">
                             <label class="text-sm font-medium text-gray-700">Quản lý tồn kho (Số lượng)</label>
@@ -425,6 +481,14 @@
                             </label>
                         </div>
                         <input type="number" id="productQuantity" min="1" class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-200 disabled:text-gray-400 text-center font-bold text-lg" placeholder="1">
+                    </div>
+
+                    <!-- Ô tick Vật dụng lưu trữ -->
+                    <div class="border border-blue-100 p-3 rounded-lg bg-blue-50/50 mt-3 flex items-center justify-between">
+                        <label for="productIsStorageItem" class="text-sm font-medium text-gray-700 flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-box-archive text-blue-600"></i> Vật dụng lưu trữ
+                        </label>
+                        <input type="checkbox" id="productIsStorageItem" class="w-5 h-5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 cursor-pointer">
                     </div>
                 </form>
             </div>
@@ -593,7 +657,59 @@
             </div>
         </div>
     </div>
+    <!-- Modal: Chi tiết sản phẩm & Mua hàng -->
+    <div id="productDetailModal" class="fixed inset-0 bg-black/50 z-[75] flex items-center justify-center hidden opacity-0 transition-opacity duration-300 p-4">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl transform scale-95 transition-transform duration-300 relative flex flex-col max-h-[90vh]" id="productDetailContent">
+            <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50 rounded-t-xl">
+                <div>
+                    <h3 class="font-bold text-lg text-gray-800" id="detailProductName">Chi tiết sản phẩm</h3>
+                    <p class="text-xs text-gray-500 font-mono" id="detailProductCode">Mã SP</p>
+                </div>
+                <button type="button" onclick="app.closeProductDetail()" class="text-gray-400 hover:text-gray-600 focus:outline-none">
+                    <i class="fa-solid fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <!-- Khu vực nút Mua: Chọn số lượng & Giá lúc mua -->
+            <div class="p-4 bg-blue-50/60 border-b border-blue-100 flex flex-col sm:flex-row items-end gap-3">
+                <div class="w-full sm:w-32">
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Số lượng</label>
+                    <input type="number" id="buyQuantityInput" min="1" value="1" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                </div>
+                <div class="w-full sm:flex-1">
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Giá lúc mua (VNĐ)</label>
+                    <input type="number" id="buyPriceInput" min="0" placeholder="Nhập giá lúc mua..." class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                </div>
+                <button type="button" onclick="app.handleBuyProductDetail()" class="w-full sm:w-auto px-5 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium text-sm transition-colors shadow-sm flex items-center justify-center gap-2 whitespace-nowrap">
+                    <i class="fa-solid fa-cart-plus"></i> Mua
+                </button>
+            </div>
 
+            <!-- Bảng danh sách chi tiết các lần mua / sản phẩm chi tiết -->
+            <div class="overflow-y-auto flex-1 p-0 max-h-[400px]">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-gray-50 sticky top-0 z-10 border-b border-gray-200">
+                        <tr class="text-gray-500 text-xs uppercase">
+                            <th class="px-5 py-3 font-semibold">#</th>
+                            <th class="px-5 py-3 font-semibold">Ngày mua</th>
+                            <th class="px-5 py-3 font-semibold text-right">Số lượng</th>
+                            <th class="px-5 py-3 font-semibold text-right">Giá lúc mua</th>
+                            <th class="px-5 py-3 font-semibold text-right">Thành tiền</th>
+                            <th class="px-5 py-3 font-semibold text-right w-16">Xóa</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productDetailTableBody" class="divide-y divide-gray-100 text-sm text-gray-700"></tbody>
+                </table>
+                <div id="productDetailEmpty" class="hidden p-8 text-center text-gray-400 text-sm">
+                    Chưa có bản ghi mua chi tiết nào cho sản phẩm này.
+                </div>
+            </div>
+
+            <div class="px-6 py-3 border-t border-gray-100 bg-gray-50 rounded-b-xl flex justify-end">
+                <button type="button" onclick="app.closeProductDetail()" class="px-4 py-2 text-gray-600 bg-gray-200 hover:bg-gray-300 rounded-lg font-medium text-sm transition-colors">Đóng</button>
+            </div>
+        </div>
+    </div>
     <!-- Toast Notification Container -->
     <div id="toastContainer" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 pointer-events-none"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -636,7 +752,9 @@
                 this.locations = []; 
                 this.sealLocations = [];
                 this.accessories = [];
+                this.storageLocations = [];
                 this.currentAccessories = [];
+                this.currentDetailProductId = null;
                 
                 this.searchQuery = '';
                 this.currentView = 'dashboard';
@@ -648,6 +766,7 @@
                 this.locationsRef = null;
                 this.sealLocationsRef = null;
                 this.accessoriesRef = null;
+                this.storageLocationsRef = null;
                 
                 this.deleteCandidateId = null;
                 this.deleteCandidateType = null;
@@ -683,7 +802,7 @@
                     this.locationsRef = ref(this.db, 'locations');
                     this.sealLocationsRef = ref(this.db, 'sealLocations');
                     this.accessoriesRef = ref(this.db, 'accessories');
-                    
+                    this.storageLocationsRef = ref(this.db, 'storageLocations');                    
                     this.listenToData();
                 } catch (error) { 
                     console.error("Init Error:", error); 
@@ -692,8 +811,7 @@
             }
 
             listenToData() {
-                let dataLoaded = { products: false, categories: false, brands: false, locations: false, sealLocations: false, accessories: false };
-                
+                let dataLoaded = { products: false, categories: false, brands: false, locations: false, sealLocations: false, accessories: false, storageLocations: false };                
                 const checkAllLoaded = () => {
                     if (Object.values(dataLoaded).every(status => status === true)) {
                         const loadingScreen = document.getElementById('loading-screen');
@@ -747,6 +865,11 @@
                     this.accessories = parseSnapshot(snapshot); this.populateDropdowns();
                     if(this.currentView === 'categories') this.renderCategories();
                     dataLoaded.accessories = true; checkAllLoaded();
+                });
+                onValue(this.storageLocationsRef, (snapshot) => {
+                    this.storageLocations = parseSnapshot(snapshot);
+                    if(this.currentView === 'storage') this.renderStorage();
+                    dataLoaded.storageLocations = true; checkAllLoaded();
                 });
             }
 
@@ -930,11 +1053,10 @@
                     activeBtn.classList.remove('text-slate-300', 'hover:bg-slate-700', 'hover:text-white');
                     activeBtn.classList.add('bg-blue-600', 'text-white');
                 }
-
-                ['dashboard', 'products', 'categories'].forEach(v => {
+['dashboard', 'products', 'storage', 'categories'].forEach(v => {
                     const el = document.getElementById(`view-${v}`);
                     if(el) {
-                        el.style.display = ''; // Trả về mặc định, xóa lỗi kẹt ẩn
+                        el.style.display = '';
                         el.classList.add('hidden');
                         el.classList.remove('flex');
                     }
@@ -944,11 +1066,11 @@
                 if (showEl) {
                     showEl.classList.remove('hidden');
                     if (viewName === 'products') {
-                        showEl.classList.add('flex'); // Dùng class của Tailwind thay vì style cứng
+                        showEl.classList.add('flex');
                     }
                 }
 
-                const titles = { 'dashboard': 'Bảng điều khiển', 'products': 'Quản lý sản phẩm', 'categories': 'Thiết lập' };
+                const titles = { 'dashboard': 'Bảng điều khiển', 'products': 'Quản lý sản phẩm', 'storage': 'Kho lưu trữ', 'categories': 'Thiết lập' };
                 document.getElementById('pageTitle').innerText = titles[viewName] || 'WMS';
 
                 this.render();
@@ -976,6 +1098,7 @@
             render() {
                 if (this.currentView === 'dashboard') this.renderDashboard();
                 else if (this.currentView === 'products') this.renderProducts();
+                else if (this.currentView === 'storage') this.renderStorage();
                 else if (this.currentView === 'categories') this.renderCategories();
             }
 
@@ -1086,10 +1209,11 @@
                         if(p.model) metaInfo.push(`<span class="inline-flex items-center gap-1 bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded border border-blue-100"><i class="fa-solid fa-microchip"></i> ${p.model}</span>`);
                         if(p.color) metaInfo.push(`<span class="inline-flex items-center gap-1 bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded border border-slate-200"><i class="fa-solid fa-palette"></i> ${p.color}</span>`);
                         if(placeObj && placeObj.name) metaInfo.push(`<span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-600 px-1.5 py-0.5 rounded border border-emerald-100"><i class="fa-solid fa-location-dot"></i> ${placeObj.name}</span>`);
-                        
-                        // Hiển thị Phụ kiện thay cho "Có hộp"
                         if(p.accessories && p.accessories.length > 0) {
                             metaInfo.push(`<span class="inline-flex items-center gap-1 bg-amber-50 text-amber-600 px-1.5 py-0.5 rounded border border-amber-100" title="${p.accessories.join(', ')}"><i class="fa-solid fa-puzzle-piece"></i> ${p.accessories.length} phụ kiện</span>`);
+                        }
+                        if(p.isStorageItem) {
+                            metaInfo.push(`<span class="inline-flex items-center gap-1 bg-indigo-50 text-indigo-600 px-1.5 py-0.5 rounded border border-indigo-100 font-semibold"><i class="fa-solid fa-box-archive"></i> Vật dụng lưu trữ</span>`);
                         }
                         
                         const metaUI = metaInfo.length > 0 ? `<div class="text-[11px] mt-2 flex flex-wrap gap-2">${metaInfo.join('')}</div>` : '';
@@ -1104,7 +1228,7 @@
                                 <td class="px-6 py-4 font-semibold text-gray-800 align-top w-24">${p.code || ''}</td>
                                 <td class="px-6 py-4 text-sm text-gray-600 align-top w-48 whitespace-nowrap">${metaTags.join('')}</td>
                                 <td class="px-6 py-4 font-medium text-gray-700 align-top">
-                                    <div class="text-base font-bold text-gray-800">${p.name}</div>
+                                    <div onclick="app.openProductDetail('${p.id}')" class="text-base font-bold text-blue-700 hover:underline cursor-pointer inline-block" title="Bấm để xem chi tiết & mua thêm">${p.name}</div>
                                     ${skuUI}
                                     ${serialUI}
                                     ${metaUI}
@@ -1137,9 +1261,9 @@
                 tQCheckbox.checked = true;
                 qInput.disabled = false;
                 qInput.value = '';
-
                 document.getElementById('productPurchasePlace').value = '';
                 this.currentAccessories = [];
+                document.getElementById('productIsStorageItem').checked = false;
 
                 if (id) {
                     document.getElementById('modalTitle').innerText = 'Sửa Sản Phẩm';
@@ -1165,6 +1289,7 @@
                         document.getElementById('productPurchasePlace').value = p.purchasePlace || '';
                         
                         if (p.accessories) this.currentAccessories = [...p.accessories];
+                        document.getElementById('productIsStorageItem').checked = !!p.isStorageItem;
                         
                         const isTracked = p.trackQuantity !== false;
                         tQCheckbox.checked = isTracked;
@@ -1247,9 +1372,8 @@
                         }
                     }
                 }
-
                 const productKey = code;
-
+                const existingProd = originalId ? this.products.find(x => x.id === originalId) : null;
                 const productData = {
                     id: productKey,
                     category: categoryId,
@@ -1264,6 +1388,9 @@
                     purchaseDate: document.getElementById('productPurchaseDate').value,
                     purchasePlace: document.getElementById('productPurchasePlace').value.trim(),
                     accessories: this.currentAccessories,
+                    isStorageItem: document.getElementById('productIsStorageItem').checked,
+                    storageLocationId: existingProd?.storageLocationId || '',
+                    details: existingProd?.details || [],
                     trackQuantity: document.getElementById('toggleQuantity').checked,
                     quantity: document.getElementById('toggleQuantity').checked ? (parseInt(document.getElementById('productQuantity').value, 10) || 1) : 1,
                     updatedAt: new Date().toISOString()
@@ -1348,14 +1475,22 @@
                         document.getElementById('configOldName').value = acc.name || '';
                     } else { document.getElementById('configOldName').value = ''; }
                 }
-
+                } else if (type === 'storageLocation') {
+                    document.getElementById('configModalTitle').innerText = `${title} Vị Trí Lưu Trữ`;
+                    document.getElementById('configPrefixContainer').classList.add('hidden');
+                    if (id) {
+                        const loc = this.storageLocations.find(l => l.id === id);
+                        document.getElementById('configName').value = loc.name || '';
+                        document.getElementById('configOldName').value = loc.name || '';
+                    } else { document.getElementById('configOldName').value = ''; }
+                }
                 const m = document.getElementById('configModal'); const c = document.getElementById('configModalContent');
                 m.classList.remove('hidden'); void m.offsetWidth;
                 m.classList.remove('opacity-0'); c.classList.remove('scale-95'); c.classList.add('scale-100');
             }
 
             closeConfigModal() {
-                const m = document.getElementById('configModal'); const c = document.getElementById('configModalContent');
+                 const c = document.getElementById('configModalContent');
                 m.classList.add('opacity-0'); c.classList.remove('scale-100'); c.classList.add('scale-95');
                 setTimeout(() => m.classList.add('hidden'), 300);
             }
@@ -1379,9 +1514,8 @@
                         await set(ref(this.db, 'categories/' + prefix), { name, prefix, id: prefix });
                     } else {
                         const safeKey = this.cleanKey(name); 
-                        let targetList = type === 'brand' ? this.brands : (type === 'location' ? this.locations : (type === 'sealLocation' ? this.sealLocations : this.accessories));
-                        let basePath = type === 'brand' ? 'brands' : (type === 'location' ? 'locations' : (type === 'sealLocation' ? 'sealLocations' : 'accessories'));
-                        
+                        let targetList = type === 'brand' ? this.brands : (type === 'location' ? this.locations : (type === 'sealLocation' ? this.sealLocations : (type === 'storageLocation' ? this.storageLocations : this.accessories)));
+                        let basePath = type === 'brand' ? 'brands' : (type === 'location' ? 'locations' : (type === 'sealLocation' ? 'sealLocations' : (type === 'storageLocation' ? 'storageLocations' : 'accessories')));
                         if (!oldId && targetList.some(i => i.id === safeKey)) {
                             UI.showToast("Mục này đã tồn tại!", "error"); return; 
                         }
@@ -1429,6 +1563,7 @@
                     if(this.deleteCandidateType === 'location') path = 'locations';
                     if(this.deleteCandidateType === 'sealLocation') path = 'sealLocations';
                     if(this.deleteCandidateType === 'accessory') path = 'accessories';
+                    if(this.deleteCandidateType === 'storageLocation') path = 'storageLocations';
                     
                     await remove(ref(this.db, path + '/' + this.deleteCandidateId));
                     UI.showToast("Đã xóa thành công");
@@ -1742,7 +1877,187 @@
                 }
             }
         }
+        // --- MODULE: KHO LƯU TRỮ ---
+            switchStorageTab(tabName) {
+                document.querySelectorAll('.storage-tab-btn').forEach(btn => {
+                    btn.className = 'storage-tab-btn bg-white border border-gray-200 text-gray-500 hover:bg-gray-50 p-4 rounded-xl shadow-sm text-center transition-all hover:shadow-md font-medium';
+                });
+                const activeBtn = document.getElementById(`stab-${tabName}`);
+                if (activeBtn) activeBtn.className = 'storage-tab-btn bg-blue-50 border border-blue-200 text-blue-700 p-4 rounded-xl shadow-sm text-center transition-all hover:shadow-md font-bold';
 
+                document.querySelectorAll('.storage-panel').forEach(panel => {
+                    panel.classList.add('hidden');
+                    panel.classList.remove('block');
+                });
+                const activePanel = document.getElementById(`spanel-${tabName}`);
+                if (activePanel) {
+                    activePanel.classList.remove('hidden');
+                    activePanel.classList.add('block');
+                }
+            }
+
+            renderStorage() {
+                const locBody = document.getElementById('storageLocationsTableBody');
+                if (locBody) {
+                    locBody.innerHTML = '';
+                    this.storageLocations.forEach(item => {
+                        if (!item.name) return;
+                        locBody.innerHTML += `
+                            <tr class="hover:bg-gray-50 border-b border-gray-100">
+                                <td class="px-6 py-3 text-gray-700 font-medium">${item.name}</td>
+                                <td class="px-6 py-3 text-right">
+                                    <div class="flex justify-end gap-2">
+                                        <button onclick="app.openConfigModal('storageLocation', '${item.id}')" class="w-8 h-8 rounded-lg text-blue-600 hover:bg-blue-100"><i class="fa-solid fa-pen text-sm"></i></button>
+                                        <button onclick="app.requestDelete('${item.id}', 'storageLocation')" class="w-8 h-8 rounded-lg text-red-600 hover:bg-red-100"><i class="fa-solid fa-trash text-sm"></i></button>
+                                    </div>
+                                </td>
+                            </tr>`;
+                    });
+                }
+
+                const itemBody = document.getElementById('storageItemsTableBody');
+                if (itemBody) {
+                    itemBody.innerHTML = '';
+                    const storageItems = this.products.filter(p => p.isStorageItem);
+                    storageItems.forEach(p => {
+                        let optionsHtml = '<option value="">-- Chưa chọn vị trí --</option>';
+                        this.storageLocations.forEach(loc => {
+                            const selected = p.storageLocationId === loc.id ? 'selected' : '';
+                            optionsHtml += `<option value="${loc.id}" ${selected}>${loc.name}</option>`;
+                        });
+
+                        itemBody.innerHTML += `
+                            <tr class="hover:bg-gray-50 border-b border-gray-100">
+                                <td class="px-6 py-3 font-semibold text-gray-800 font-mono text-sm">${p.code || ''}</td>
+                                <td class="px-6 py-3 text-gray-700 font-medium">${p.name}</td>
+                                <td class="px-6 py-3">
+                                    <select onchange="app.updateStorageItemLocation('${p.id}', this.value)" class="w-full px-2 py-1.5 border border-gray-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                        ${optionsHtml}
+                                    </select>
+                                </td>
+                                <td class="px-6 py-3 text-right font-bold text-gray-800">${p.quantity || 1}</td>
+                            </tr>`;
+                    });
+                }
+            }
+
+            async updateStorageItemLocation(productId, locationId) {
+                try {
+                    await update(ref(this.db, 'products/' + productId), { storageLocationId: locationId });
+                    UI.showToast("Đã cập nhật vị trí lưu trữ!");
+                } catch (e) {
+                    UI.showToast("Lỗi khi cập nhật vị trí!", "error");
+                }
+            }
+
+            // --- MODULE: CHI TIẾT SẢN PHẨM & MUA HÀNG ---
+            openProductDetail(id) {
+                const p = this.products.find(x => x.id === id);
+                if (!p) return;
+                this.currentDetailProductId = id;
+
+                document.getElementById('detailProductName').innerText = p.name || '';
+                document.getElementById('detailProductCode').innerText = `Mã SP: ${p.code || ''} | Tồn hiện tại: ${p.quantity || 1}`;
+                document.getElementById('buyQuantityInput').value = 1;
+                document.getElementById('buyPriceInput').value = p.price || 0;
+
+                this.renderProductDetails(p);
+
+                const m = document.getElementById('productDetailModal');
+                const c = document.getElementById('productDetailContent');
+                m.classList.remove('hidden'); void m.offsetWidth;
+                m.classList.remove('opacity-0'); c.classList.remove('scale-95'); c.classList.add('scale-100');
+            }
+
+            closeProductDetail() {
+                this.currentDetailProductId = null;
+                const m = document.getElementById('productDetailModal');
+                const c = document.getElementById('productDetailContent');
+                m.classList.add('opacity-0'); c.classList.remove('scale-100'); c.classList.add('scale-95');
+                setTimeout(() => m.classList.add('hidden'), 300);
+            }
+
+            renderProductDetails(p) {
+                const tbody = document.getElementById('productDetailTableBody');
+                const empty = document.getElementById('productDetailEmpty');
+                const details = p.details || [];
+                tbody.innerHTML = '';
+
+                if (details.length === 0) {
+                    empty.classList.remove('hidden');
+                } else {
+                    empty.classList.add('hidden');
+                    details.forEach((item, idx) => {
+                        const total = (parseInt(item.quantity) || 0) * (parseFloat(item.price) || 0);
+                        tbody.innerHTML += `
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-5 py-3 text-gray-500">${idx + 1}</td>
+                                <td class="px-5 py-3 text-gray-600 text-xs">${item.date || ''}</td>
+                                <td class="px-5 py-3 text-right font-bold text-gray-800">${item.quantity}</td>
+                                <td class="px-5 py-3 text-right text-blue-600 font-medium">${UI.formatCurrency(item.price)}</td>
+                                <td class="px-5 py-3 text-right font-bold text-green-700">${UI.formatCurrency(total)}</td>
+                                <td class="px-5 py-3 text-right">
+                                    <button onclick="app.deleteProductDetail('${p.id}', ${idx})" class="text-red-500 hover:text-red-700"><i class="fa-solid fa-trash text-xs"></i></button>
+                                </td>
+                            </tr>`;
+                    });
+                }
+            }
+
+            async handleBuyProductDetail() {
+                const id = this.currentDetailProductId;
+                const p = this.products.find(x => x.id === id);
+                if (!p) return;
+
+                const qty = parseInt(document.getElementById('buyQuantityInput').value, 10);
+                const price = parseFloat(document.getElementById('buyPriceInput').value);
+
+                if (isNaN(qty) || qty < 1 || isNaN(price) || price < 0) {
+                    UI.showToast("Vui lòng nhập số lượng và giá hợp lệ!", "error");
+                    return;
+                }
+
+                const details = p.details ? [...p.details] : [];
+                const now = new Date();
+                const dateStr = `${now.getDate().toString().padStart(2,'0')}/${(now.getMonth()+1).toString().padStart(2,'0')}/${now.getFullYear()} ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+
+                details.unshift({ quantity: qty, price: price, date: dateStr });
+
+                const newTotalQty = (p.trackQuantity !== false) ? ((parseInt(p.quantity) || 0) + qty) : (p.quantity || 1);
+
+                try {
+                    await update(ref(this.db, 'products/' + id), {
+                        details: details,
+                        quantity: newTotalQty,
+                        price: price,
+                        updatedAt: new Date().toISOString()
+                    });
+                    UI.showToast(`Đã mua thêm ${qty} sản phẩm!`);
+                    p.details = details;
+                    p.quantity = newTotalQty;
+                    document.getElementById('detailProductCode').innerText = `Mã SP: ${p.code || ''} | Tồn hiện tại: ${newTotalQty}`;
+                    this.renderProductDetails(p);
+                } catch (e) {
+                    UI.showToast("Lỗi khi lưu thông tin mua!", "error");
+                }
+            }
+
+            async deleteProductDetail(productId, index) {
+                const p = this.products.find(x => x.id === productId);
+                if (!p || !p.details) return;
+
+                const details = [...p.details];
+                details.splice(index, 1);
+
+                try {
+                    await update(ref(this.db, 'products/' + productId), { details: details });
+                    p.details = details;
+                    this.renderProductDetails(p);
+                    UI.showToast("Đã xóa bản ghi chi tiết!");
+                } catch (e) {
+                    UI.showToast("Lỗi khi xóa bản ghi!", "error");
+                }
+            }
         document.addEventListener('DOMContentLoaded', () => {
             window.app = new WMSApp();
         });
