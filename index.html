@@ -153,15 +153,15 @@
                 </div>
 
                 <!-- VIEW: PRODUCTS -->
+                <!-- VIEW: PRODUCTS -->
                 <div id="view-products" class="hidden flex-col space-y-4 h-full pb-6 flex-1 overflow-hidden">
-                    <div class="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white p-4 rounded-xl shadow-sm border border-gray-100 shrink-0">
-                        <div class="flex w-full gap-2 sm:w-auto flex-1">
-                            <!-- Dropdown Phân Loại MỚI -->
-                            <select id="filterCategory" class="px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 text-sm font-medium w-40 sm:w-48 transition-shadow">
-                                <option value="">Tất cả phân loại</option>
-                            </select>
-                            
-                            <div class="relative flex-1 max-w-lg">
+                    <div class="flex flex-col sm:flex-row justify-between items-center gap-3 bg-white p-4 rounded-xl shadow-sm border border-gray-100 shrink-0">
+                        <div class="flex flex-wrap items-center w-full gap-2 sm:w-auto flex-1">
+                            <button type="button" id="btnBackToCatFolders" onclick="app.backToCategoryFolders()" class="hidden px-3 py-2 bg-slate-700 hover:bg-slate-800 text-white rounded-lg text-sm font-medium transition-colors shadow-sm whitespace-nowrap">
+                                <i class="fa-solid fa-arrow-left mr-1"></i> Thư mục
+                            </button>
+                            <span id="currentCatFolderTitle" class="hidden font-bold text-gray-800 text-base px-2"></span>
+                            <div id="productSearchWrapper" class="hidden relative flex-1 min-w-[200px] max-w-lg">
                                 <i class="fa-solid fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
                                 <input type="text" id="searchInput" placeholder="Tìm kiếm Tên, Mã, SKU, Serial..." class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow text-sm">
                             </div>
@@ -170,6 +170,42 @@
                             <i class="fa-solid fa-plus"></i> Thêm sản phẩm
                         </button>
                     </div>
+
+                    <!-- Chế độ 1: Lưới thư mục Phân loại -->
+                    <div id="productFolderGrid" class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 md:p-6 overflow-y-auto flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 content-start no-scrollbar">
+                        <!-- Render bằng JS -->
+                    </div>
+
+                    <!-- Chế độ 2: Bảng sản phẩm bên trong thư mục -->
+                    <div id="productTableWrapper" class="hidden bg-white rounded-xl shadow-sm border border-gray-100 flex-col flex-1 min-h-0">
+                        <div class="overflow-auto flex-1 relative no-scrollbar rounded-xl">
+                            <table class="w-full text-left border-collapse">
+                                <thead class="bg-gray-50 sticky top-0 z-20 shadow-sm">
+                                    <tr class="text-gray-500 text-sm border-b border-gray-200">
+                                        <th class="px-6 py-4 font-medium whitespace-nowrap bg-gray-50">Mã SP</th>
+                                        <th class="px-6 py-4 font-medium whitespace-nowrap bg-gray-50">Phân loại</th>
+                                        <th class="px-6 py-4 font-medium min-w-[300px] bg-gray-50">Tên sản phẩm</th>
+                                        <th class="px-6 py-4 font-medium text-right whitespace-nowrap bg-gray-50">Số lượng</th>
+                                        <th class="px-6 py-4 font-medium text-right min-w-[120px] bg-gray-50">Đơn giá</th>
+                                        <th class="px-6 py-4 font-medium text-right w-36 whitespace-nowrap bg-gray-50">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productsTableBody" class="divide-y divide-gray-100 text-gray-700 bg-white"></tbody>
+                            </table>
+                            
+                            <div id="tableLoading" class="p-12 text-center text-gray-400">
+                                <i class="fa-solid fa-circle-notch fa-spin text-4xl text-blue-500 mb-3"></i>
+                                <p>Đang tải dữ liệu...</p>
+                            </div>
+
+                            <div id="tableEmpty" class="hidden p-12 text-center text-gray-500 h-full flex flex-col justify-center items-center">
+                                <i class="fa-solid fa-box-open text-5xl text-gray-300 mb-4"></i>
+                                <p class="text-lg font-medium">Không tìm thấy sản phẩm nào</p>
+                                <p class="text-sm mt-1 text-gray-400">Hãy thêm sản phẩm mới vào thư mục này.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
                     <!-- BẢNG: Cố định độ cao, Header Sticky, Body cuộn -->
                     <div class="bg-white rounded-xl shadow-sm border border-gray-100 flex flex-col flex-1 min-h-0">
@@ -772,6 +808,7 @@
                 this.currentDetailProductId = null;
                 
                 this.searchQuery = '';
+                this.selectedCategoryFolder = null;
                 this.currentView = 'dashboard';
                 
                 this.db = null;
@@ -857,9 +894,10 @@
                     this.render();
                     dataLoaded.products = true; checkAllLoaded();
                 });
-                onValue(this.categoriesRef, (snapshot) => {
+               onValue(this.categoriesRef, (snapshot) => {
                     this.categories = parseSnapshot(snapshot); this.populateDropdowns();
                     if(this.currentView === 'categories') this.renderCategories();
+                    if(this.currentView === 'products') this.renderProducts();
                     dataLoaded.categories = true; checkAllLoaded();
                 });
                 onValue(this.brandsRef, (snapshot) => {
@@ -1182,17 +1220,110 @@
                 document.getElementById('stat-total-items').innerText = totalItems.toLocaleString('vi-VN');
                 document.getElementById('stat-total-value').innerText = UI.formatCurrency(totalValue);
             }
+            openCategoryFolder(catId) {
+                this.selectedCategoryFolder = catId;
+                this.searchQuery = '';
+                const searchEl = document.getElementById('searchInput');
+                if (searchEl) searchEl.value = '';
+                this.renderProducts();
+            }
+
+            backToCategoryFolders() {
+                this.selectedCategoryFolder = null;
+                this.searchQuery = '';
+                const searchEl = document.getElementById('searchInput');
+                if (searchEl) searchEl.value = '';
+                this.renderProducts();
+            }
+
+            renderProductFolderGrid() {
+                const container = document.getElementById('productFolderGrid');
+                if (!container) return;
+
+                const validCatIds = this.categories.map(c => c.id);
+                const uncategorizedCount = this.products.filter(p => p.name && (!p.category || !validCatIds.includes(p.category))).length;
+
+                const folders = [
+                    ...this.categories.filter(c => c.name).map(c => ({
+                        id: c.id,
+                        name: c.name,
+                        prefix: c.prefix || '',
+                        count: this.products.filter(p => p.name && p.category === c.id).length,
+                        icon: 'fa-folder',
+                        color: 'text-blue-500',
+                        bg: 'bg-blue-50'
+                    }))
+                ];
+
+                if (uncategorizedCount > 0 || folders.length === 0) {
+                    folders.unshift({
+                        id: '__UNCATEGORIZED__',
+                        name: 'Chưa phân loại',
+                        prefix: '',
+                        count: uncategorizedCount,
+                        icon: 'fa-folder-open',
+                        color: 'text-gray-500',
+                        bg: 'bg-gray-100'
+                    });
+                }
+
+                container.innerHTML = folders.map(f => `
+                    <div onclick="app.openCategoryFolder('${f.id}')" class="cursor-pointer p-4 rounded-xl border border-gray-200 hover:border-blue-400 hover:shadow-md transition-all bg-white flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl ${f.bg} flex items-center justify-center shrink-0">
+                            <i class="fa-solid ${f.icon} ${f.color} text-2xl"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="font-bold text-gray-800 truncate flex items-center gap-2">
+                                <span class="truncate">${f.name}</span>
+                                ${f.prefix ? `<span class="text-[10px] font-mono bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded border border-gray-200">${f.prefix}</span>` : ''}
+                            </div>
+                            <div class="text-xs text-gray-500 mt-0.5">${f.count} sản phẩm</div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-gray-300"></i>
+                    </div>
+                `).join('');
+            }
 
             renderProducts() {
+                const folderGrid = document.getElementById('productFolderGrid');
+                const tableWrapper = document.getElementById('productTableWrapper');
+                const btnBack = document.getElementById('btnBackToCatFolders');
+                const folderTitle = document.getElementById('currentCatFolderTitle');
+                const searchWrap = document.getElementById('productSearchWrapper');
+
+                // Chưa chọn thư mục -> Hiện lưới thư mục phân loại
+                if (!this.selectedCategoryFolder) {
+                    if (folderGrid) folderGrid.classList.remove('hidden');
+                    if (tableWrapper) { tableWrapper.classList.add('hidden'); tableWrapper.classList.remove('flex'); }
+                    if (btnBack) btnBack.classList.add('hidden');
+                    if (folderTitle) folderTitle.classList.add('hidden');
+                    if (searchWrap) searchWrap.classList.add('hidden');
+                    this.renderProductFolderGrid();
+                    return;
+                }
+
+                // Đã bấm vào thư mục -> Hiện bảng sản phẩm
+                if (folderGrid) folderGrid.classList.add('hidden');
+                if (tableWrapper) { tableWrapper.classList.remove('hidden'); tableWrapper.classList.add('flex'); }
+                if (btnBack) btnBack.classList.remove('hidden');
+                if (folderTitle) {
+                    const catObj = this.categories.find(c => c.id === this.selectedCategoryFolder);
+                    folderTitle.innerText = this.selectedCategoryFolder === '__UNCATEGORIZED__' ? 'Chưa phân loại' : (catObj ? catObj.name : 'Phân loại');
+                    folderTitle.classList.remove('hidden');
+                }
+                if (searchWrap) searchWrap.classList.remove('hidden');
+
                 const tbody = document.getElementById('productsTableBody');
                 const emptyState = document.getElementById('tableEmpty');
-                const filterCatId = document.getElementById('filterCategory').value;
                 if (!tbody) return;
                 tbody.innerHTML = '';
 
+                const validCatIds = this.categories.map(c => c.id);
                 const filtered = this.products.filter(p => {
                     const matchSearch = p.name && (p.name.toLowerCase().includes(this.searchQuery) || (p.code || '').toLowerCase().includes(this.searchQuery) || (p.serial || '').toLowerCase().includes(this.searchQuery) || (p.sku || '').includes(this.searchQuery));
-                    const matchCategory = filterCatId === "" || p.category === filterCatId;
+                    const matchCategory = this.selectedCategoryFolder === '__UNCATEGORIZED__'
+                        ? (!p.category || !validCatIds.includes(p.category))
+                        : p.category === this.selectedCategoryFolder;
                     return matchSearch && matchCategory;
                 });
 
@@ -1272,6 +1403,13 @@
                     }
                 } else {
                     document.getElementById('modalTitle').innerText = 'Thêm Sản Phẩm Mới';
+                    if (this.selectedCategoryFolder && this.selectedCategoryFolder !== '__UNCATEGORIZED__') {
+                        const catObj = this.categories.find(c => c.id === this.selectedCategoryFolder);
+                        if (catObj) {
+                            document.getElementById('productCategoryInput').value = catObj.name;
+                            document.getElementById('productCode').value = this.generateProductCode(catObj.prefix);
+                        }
+                    }
                 }
 
                 const m = document.getElementById('productModal'); const c = document.getElementById('productModalContent');
