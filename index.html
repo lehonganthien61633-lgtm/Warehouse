@@ -1831,7 +1831,16 @@ openPrintSettings(id, detailIndex = null) {
                 if(!p) return;
 
                 const detail = (this.currentPrintDetailIndex !== null && p.details) ? p.details[this.currentPrintDetailIndex] : null;
-                const itemSku = detail ? (detail.sku || p.sku || '') : (p.sku || '');
+                const parentSku = p.sku || '';
+                const detailSku = detail?.sku || '';
+                const hasTwoSkus = Boolean(parentSku && detailSku && parentSku !== detailSku);
+                const itemSku = detailSku || parentSku;
+                const skuInfoHtml = hasTwoSkus
+                    ? `<div><span>SKU chung: </span><span>${parentSku}</span></div><div><span>SKU riêng: </span><span style="font-weight: bold;">${detailSku}</span></div>`
+                    : `<div><span>SKU: </span><span>${itemSku}</span></div>`;
+                const skuSealHtml = hasTwoSkus
+                    ? `<div><span style="font-weight:bold">SKU chung:</span> ${parentSku}</div><div><span style="font-weight:bold">SKU riêng:</span> ${detailSku}</div>`
+                    : `<div><span style="font-weight:bold">SKU:</span> ${itemSku || 'N/A'}</div>`;
                 const itemPrice = detail ? (detail.price || 0) : (p.price || 0);
                 const itemPlace = detail ? (detail.purchasePlace || '') : (p.purchasePlace || '');
                 const itemAccessories = detail ? (detail.accessories || []) : (p.accessories || []);
@@ -1874,7 +1883,7 @@ openPrintSettings(id, detailIndex = null) {
                                 <div><span>Tên: </span><span style="font-weight: bold;">${productNameStr}</span></div>
                                 <div><span>Hãng sản xuất: </span><span>${brandNameStr}</span></div>
                                 <div><span>Giá tiền: </span><span>${UI.formatCurrency(itemPrice).replace('₫', 'đ')}</span></div>
-                                <div><span>SKU: </span><span>${itemSku}</span></div>
+                                ${skuInfoHtml}
                                 <div><span>Nơi mua: </span><span>${placeObj ? placeObj.name : itemPlace}</span></div>
                             </div>
                             <div style="text-align: left; margin-top: auto; font-size: 6pt; font-weight: bold; border-top: 1px dashed #000; padding-top: 0.5mm;">
@@ -1902,7 +1911,7 @@ openPrintSettings(id, detailIndex = null) {
                             </div>
                             <div style="font-size: 7.5pt; text-align: center; font-weight: 900; margin-bottom: 1.5mm;">NHÃN NIÊM PHONG</div>
                             <div style="font-size: 7pt; display: flex; flex-direction: column; gap: 0.8mm; flex-grow: 1; word-break: break-word; white-space: normal; text-align: left; padding: 0 0.5mm;">
-                                <div><span style="font-weight:bold">SKU:</span> ${itemSku || 'N/A'}</div>
+                                ${skuSealHtml}
                                 <div><span style="font-weight:bold">Vị trí:</span> ${sealLoc}</div>
                                 <div style="font-size: 6pt; margin-top: auto; text-align: center; border-top: 1px dashed #000; padding-top: 1mm; font-weight: bold;">${dtStr}</div>
                             </div>
@@ -2129,13 +2138,15 @@ const itemBody = document.getElementById('storageItemsTableBody');
 
                 const p = this.products.find(x => x.id === this.currentDetailProductId);
                 const isIndividualSku = p && p.skuMode === 'individual';
+                const hasExistingSku = index !== null && p && p.details && p.details[index] && p.details[index].sku;
+                const showSkuField = Boolean(isIndividualSku || hasExistingSku);
                 const skuContainer = document.getElementById('detailSkuContainer');
-                if (skuContainer) skuContainer.classList.toggle('hidden', !isIndividualSku);
+                if (skuContainer) skuContainer.classList.toggle('hidden', !showSkuField);
 
                 if (index !== null && p && p.details && p.details[index]) {
                     const item = p.details[index];
                     document.getElementById('detailItemModalTitle').innerText = 'Sửa chi tiết sản phẩm';
-                    document.getElementById('detailSku').value = isIndividualSku ? (item.sku || '') : '';
+                    document.getElementById('detailSku').value = showSkuField ? (item.sku || '') : '';
                     document.getElementById('detailSerial').value = item.serial || '';
                     document.getElementById('detailBrandInput').value = item.brandName || '';
                     document.getElementById('detailModel').value = item.model || '';
@@ -2252,7 +2263,8 @@ const itemBody = document.getElementById('storageItemsTableBody');
                 }
 
                 const isIndividualSku = p.skuMode === 'individual';
-                const sku = isIndividualSku ? (document.getElementById('detailSku').value.trim() || this.generateNumericCode(8)) : '';
+                const existingDetailSku = isEdit ? (p.details?.[editIdx]?.sku || '') : '';
+                const sku = (isIndividualSku || existingDetailSku) ? (document.getElementById('detailSku').value.trim() || existingDetailSku || this.generateNumericCode(8)) : '';
                 const serial = document.getElementById('detailSerial').value.trim();
                 const brandName = document.getElementById('detailBrandInput').value.trim();
                 const model = document.getElementById('detailModel').value.trim();
@@ -2311,10 +2323,10 @@ const itemBody = document.getElementById('storageItemsTableBody');
                     };
                     newTotalQty = Math.max(0, newTotalQty - oldQty + qty);
                 } else if (splitItems) {
-                    // Tách thành từng món riêng biệt (mỗi dòng SL = 1)
+                    // Tách thành từng món riêng biệt (mỗi dòng SL = 1, luôn có SKU riêng)
                     for (let i = 0; i < qty; i++) {
                         details.unshift({
-                            sku: isIndividualSku ? this.generateNumericCode(8) : '',
+                            sku: this.generateNumericCode(8),
                             serial: serial ? `${serial}-${i + 1}` : '',
                             brandName, model, color, purchasePlace,
                             date: dateStr,
