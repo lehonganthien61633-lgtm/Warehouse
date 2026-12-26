@@ -186,7 +186,7 @@
                                         <th class="px-6 py-4 font-medium whitespace-nowrap bg-gray-50">Phân loại</th>
                                         <th class="px-6 py-4 font-medium min-w-[300px] bg-gray-50">Tên sản phẩm</th>
                                         <th class="px-6 py-4 font-medium text-right whitespace-nowrap bg-gray-50">Số lượng</th>
-                                        <th class="px-6 py-4 font-medium text-right min-w-[120px] bg-gray-50">Đơn giá</th>
+                                        <th class="px-6 py-4 font-medium text-right min-w-[140px] bg-gray-50">Giá trị / BQ</th>
                                         <th class="px-6 py-4 font-medium text-right w-36 whitespace-nowrap bg-gray-50">Thao tác</th>
                                     </tr>
                                 </thead>
@@ -1013,18 +1013,20 @@
                 if (details.length === 0) {
                     const price = parseFloat(p.price) || 0;
                     const qty = p.trackQuantity !== false ? (parseInt(p.quantity) || 0) : 1;
-                    return { min: price, max: price, totalValue: qty * price, hasRange: false };
+                    return { min: price, max: price, avg: price, totalValue: qty * price, hasRange: false };
                 }
-                let min = Infinity, max = -Infinity, totalValue = 0;
+                let min = Infinity, max = -Infinity, totalValue = 0, totalQty = 0;
                 details.forEach(d => {
                     const pr = parseFloat(d.price) || 0;
                     const q = parseInt(d.quantity) || 0;
                     if (pr < min) min = pr;
                     if (pr > max) max = pr;
                     totalValue += q * pr;
+                    totalQty += q;
                 });
                 if (min === Infinity) { min = 0; max = 0; }
-                return { min, max, totalValue, hasRange: min !== max };
+                const avg = totalQty > 0 ? Math.round(totalValue / totalQty) : min;
+                return { min, max, avg, totalValue, hasRange: min !== max };
             }
 
             populateDropdowns() {
@@ -1385,9 +1387,10 @@
                         const qtyUI = !isTracked ? `<span class="px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-500 whitespace-nowrap">1 (Mặc định)</span>` : `<span class="px-3 py-1 rounded-full text-xs font-bold ${qty < 10 ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}">${qty}</span>`;
                         const pStats = this.getProductPriceStats(p);
                         const priceUI = pStats.hasRange
-                            ? `<div class="text-xs font-bold text-blue-600 whitespace-nowrap">${UI.formatCurrency(pStats.min)} - ${UI.formatCurrency(pStats.max)}</div><div class="text-[11px] text-gray-500 mt-0.5">Tổng: ${UI.formatCurrency(pStats.totalValue)}</div>`
-                            : `<div class="font-medium text-blue-600 whitespace-nowrap">${UI.formatCurrency(pStats.min)}</div>`;
-
+                            ? `<div class="font-bold text-green-700 whitespace-nowrap">${UI.formatCurrency(pStats.totalValue)}</div>
+                               <div class="text-[11px] text-gray-500 mt-0.5 whitespace-nowrap" title="Dao động: ${UI.formatCurrency(pStats.min)} - ${UI.formatCurrency(pStats.max)}">BQ: ~${UI.formatCurrency(pStats.avg)}</div>`
+                            : `<div class="font-bold text-green-700 whitespace-nowrap">${UI.formatCurrency(pStats.totalValue)}</div>
+                               <div class="text-[11px] text-blue-600 mt-0.5 whitespace-nowrap">ĐG: ${UI.formatCurrency(pStats.min)}</div>`;
                         tbody.innerHTML += `
                             <tr class="hover:bg-gray-50 border-b border-gray-50">
                                 <td class="px-6 py-4 font-semibold text-gray-800 align-top w-24">${p.code || ''}</td>
