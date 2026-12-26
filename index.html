@@ -2452,17 +2452,6 @@ const itemBody = document.getElementById('storageItemsTableBody');
                 } else {
                     details.unshift(itemPayload);
                     newTotalQty += qty;
-                } else {
-                    details.unshift({
-                        sku, serial, brandName, model, color, purchasePlace,
-                        date: dateStr,
-                        accessories: cleanAccessories,
-                        isStorageItem,
-                        storageLocationId: '',
-                        quantity: qty,
-                        price: price
-                    });
-                    newTotalQty += qty;
                 }
 
                 try {
